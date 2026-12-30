@@ -46,7 +46,7 @@ const PortfolioSection = ({
         }, AUTO_DELAY);
 
         return () => clearInterval(intervalRef);
-    }, []);
+    }, [dragX]);
 
     const onDragEnd = () => {
         const x = dragX.get();
@@ -62,41 +62,79 @@ const PortfolioSection = ({
         <motion.section
             id="portfolio"
             style={{ scale, rotate }}
-            className="relative transform-gpu bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800 h-screen w-full pt-8 md:pt-28 pb-16 md:pb-0 flex flex-col items-center justify-center overflow-hidden"
+            className="relative z-20 isolate bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800 h-screen w-full pt-16 md:pt-20 pb-20 md:pb-6 flex flex-col items-center justify-center overflow-hidden"
         >
-            {/* Animated Background Elements */}
-            <ModernBackground />
+            {/* Dedicated opaque backing + animated background layer */}
+            <div className="absolute inset-0 z-0 bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800 overflow-hidden pointer-events-none">
+                {/* Animated Background Elements */}
+                <ModernBackground />
 
-            {/* Grid Pattern Overlay */}
-            <div className="absolute inset-0 opacity-20">
-                <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_24px,rgba(255,255,255,0.05)_25px,rgba(255,255,255,0.05)_26px,transparent_27px,transparent_74px,rgba(255,255,255,0.05)_75px,rgba(255,255,255,0.05)_76px,transparent_77px),linear-gradient(rgba(255,255,255,0.05)_24px,transparent_25px,transparent_26px,rgba(255,255,255,0.05)_27px,rgba(255,255,255,0.05)_74px,transparent_75px,transparent_76px,rgba(255,255,255,0.05)_77px)] bg-[length:100px_100px]"></div>
+                {/* Grid Pattern Overlay */}
+                <div className="absolute inset-0 opacity-20">
+                    <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_24px,rgba(255,255,255,0.05)_25px,rgba(255,255,255,0.05)_26px,transparent_27px,transparent_74px,rgba(255,255,255,0.05)_75px,rgba(255,255,255,0.05)_76px,transparent_77px),linear-gradient(rgba(255,255,255,0.05)_24px,transparent_25px,transparent_26px,rgba(255,255,255,0.05)_27px,rgba(255,255,255,0.05)_74px,transparent_75px,transparent_76px,rgba(255,255,255,0.05)_77px)] bg-[length:100px_100px]"></div>
+                </div>
+
+                {/* Floating Particles */}
+                <FloatingParticles />
             </div>
 
-            {/* Floating Particles */}
-            <FloatingParticles />
+            <div className="relative z-10 w-full h-full flex flex-col min-h-0 px-4 sm:px-8 lg:px-20 xl:px-28 pt-3 md:pt-5 pb-2">
+                <div className="relative flex-1 min-h-0 w-full max-w-6xl mx-auto">
+                    <div className="overflow-hidden w-full h-full">
+                        <motion.div
+                            drag="x"
+                            dragConstraints={{
+                                left: 0,
+                                right: 0,
+                            }}
+                            style={{
+                                x: dragX,
+                            }}
+                            animate={{
+                                translateX: `-${imgIndex * 100}%`,
+                            }}
+                            transition={SPRING_OPTIONS}
+                            onDragEnd={onDragEnd}
+                            className="w-full h-full flex cursor-grab items-stretch active:cursor-grabbing"
+                        >
+                            <Projects imgIndex={imgIndex} />
+                        </motion.div>
+                    </div>
 
-            <div className="relative z-10 overflow-hidden py-8 md:px-[15%] w-full h-full transform-gpu">
-                <motion.div
-                    drag="x"
-                    dragConstraints={{
-                        left: 0,
-                        right: 0,
-                    }}
-                    style={{
-                        x: dragX,
-                    }}
-                    animate={{
-                        translateX: `-${imgIndex * 100}%`,
-                    }}
-                    transition={SPRING_OPTIONS}
-                    onDragEnd={onDragEnd}
-                    className="w-full h-full flex cursor-grab items-center active:cursor-grabbing"
-                >
-                    <Projects imgIndex={imgIndex} />
-                </motion.div>
+                    <div className="hidden lg:block">
+                        <ArrowButtons imgIndex={imgIndex} setImgIndex={setImgIndex} />
+                    </div>
+                </div>
 
-                <Dots imgIndex={imgIndex} setImgIndex={setImgIndex} />
-                <ArrowButtons imgIndex={imgIndex} setImgIndex={setImgIndex} />
+                <div className="relative z-20 mt-3 shrink-0 flex w-full items-center justify-center gap-3">
+                    <button
+                        onClick={() =>
+                            setImgIndex((prev) =>
+                                prev === 0 ? PROJECTS_LIST.length - 1 : prev - 1
+                            )
+                        }
+                        aria-label="Previous project"
+                        className="lg:hidden w-8 h-8 rounded-full bg-gray-900/90 border border-white/20 flex items-center justify-center text-white active:scale-95 transition-transform"
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </button>
+                    <Dots imgIndex={imgIndex} setImgIndex={setImgIndex} />
+                    <button
+                        onClick={() =>
+                            setImgIndex((prev) =>
+                                prev === PROJECTS_LIST.length - 1 ? 0 : prev + 1
+                            )
+                        }
+                        aria-label="Next project"
+                        className="lg:hidden w-8 h-8 rounded-full bg-gray-900/90 border border-white/20 flex items-center justify-center text-white active:scale-95 transition-transform"
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                            <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </button>
+                </div>
             </div>
             <GradientEdges />
         </motion.section>
@@ -118,11 +156,13 @@ const ModernBackground = () => {
 
     return (
         <>
-            {/* Reduced Gradient Orbs - smaller blur, fewer orbs */}
+            {/* Soft Radial Gradient Orbs (avoids expensive CSS blur filters) */}
             <motion.div
-                className={`absolute top-1/4 left-1/4 w-64 h-64 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-full ${
-                    isMobile ? "blur-sm" : "blur-3xl"
-                }`}
+                className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full"
+                style={{
+                    background:
+                        "radial-gradient(circle, rgba(37,99,235,0.22) 0%, rgba(147,51,234,0.14) 40%, transparent 70%)",
+                }}
                 animate={{
                     scale: [1, 1.1, 1],
                     x: [0, 30, 0],
@@ -138,7 +178,11 @@ const ModernBackground = () => {
             {!isMobile && (
                 <>
                     <motion.div
-                        className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-gradient-to-r from-cyan-500/15 to-blue-500/15 rounded-full blur-2xl"
+                        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full"
+                        style={{
+                            background:
+                                "radial-gradient(circle, rgba(6,182,212,0.18) 0%, rgba(59,130,246,0.12) 45%, transparent 70%)",
+                        }}
                         animate={{
                             scale: [1, 1.2, 1],
                             x: [0, -30, 0],
@@ -154,7 +198,11 @@ const ModernBackground = () => {
 
                     {/* Remove rotating orb on mobile - expensive */}
                     <motion.div
-                        className="absolute top-3/4 left-1/3 w-32 h-32 bg-gradient-to-r from-indigo-500/20 to-pink-500/20 rounded-full blur-xl"
+                        className="absolute top-3/4 left-1/3 w-64 h-64 rounded-full"
+                        style={{
+                            background:
+                                "radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(236,72,153,0.12) 45%, transparent 70%)",
+                        }}
                         animate={{
                             scale: [1, 1.05, 1],
                         }}
@@ -346,16 +394,17 @@ const ArrowButtons = ({
     return (
         <>
             {/* Left Arrow */}
-            <div className="absolute left-0 md:left-[15%] top-1/2 -translate-y-1/2 -translate-x-1/2 z-20">
+            <div className="absolute left-1 sm:left-2 lg:-left-6 xl:-left-10 top-1/2 -translate-y-1/2 z-20">
                 <motion.button
                     onClick={goToPrevious}
+                    aria-label="Previous project"
                     className="group"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
-                    initial={{ opacity: 0.7 }}
+                    initial={{ opacity: 0.8 }}
                     whileInView={{ opacity: 1 }}
                 >
-                    <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-r from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:border-cyan-400/50 group-hover:shadow-lg group-hover:shadow-cyan-400/25">
+                    <div className="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-gray-900/90 border border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 group-hover:border-cyan-400/50 group-hover:shadow-cyan-400/25">
                         <svg
                             width="20"
                             height="20"
@@ -376,16 +425,17 @@ const ArrowButtons = ({
             </div>
 
             {/* Right Arrow */}
-            <div className="absolute right-0 md:right-[15%] top-1/2 -translate-y-1/2 translate-x-1/2 z-20">
+            <div className="absolute right-1 sm:right-2 lg:-right-6 xl:-right-10 top-1/2 -translate-y-1/2 z-20">
                 <motion.button
                     onClick={goToNext}
+                    aria-label="Next project"
                     className="group"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
-                    initial={{ opacity: 0.7 }}
+                    initial={{ opacity: 0.8 }}
                     whileInView={{ opacity: 1 }}
                 >
-                    <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-r from-gray-900/80 to-gray-800/80 backdrop-blur-sm border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:border-cyan-400/50 group-hover:shadow-lg group-hover:shadow-cyan-400/25">
+                    <div className="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-gray-900/90 border border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 group-hover:border-cyan-400/50 group-hover:shadow-cyan-400/25">
                         <svg
                             width="20"
                             height="20"
@@ -417,9 +467,10 @@ const Projects = ({ imgIndex }: { imgIndex: number }) => {
                         key={idx}
                         transition={SPRING_OPTIONS}
                         animate={{
-                            scale: imgIndex === idx ? 0.95 : 0.85,
+                            scale: imgIndex === idx ? 0.98 : 0.9,
+                            opacity: imgIndex === idx ? 1 : 0.55,
                         }}
-                        className="transform-gpu relative w-full h-full bg-gradient-to-br from-gray-900/40 to-gray-950/60 md:backdrop-blur-xl rounded-2xl border border-white/10 shrink-0 md:grid md:grid-cols-2 flex flex-col gap-0 md:gap-6 p-0 md:p-4 shadow-2xl shadow-black/50"
+                        className="relative w-full h-full max-h-full overflow-hidden bg-gradient-to-br from-gray-900/80 to-gray-950/90 rounded-2xl border border-white/10 shrink-0 flex flex-col lg:grid lg:grid-cols-2 gap-3 lg:gap-6 p-3.5 sm:p-5 lg:p-6 shadow-2xl shadow-black/50"
                         style={{
                             backgroundImage: `
                                 radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
@@ -429,93 +480,89 @@ const Projects = ({ imgIndex }: { imgIndex: number }) => {
                         }}
                     >
                         {/* Card Glow Effect */}
-                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-cyan-500/5 blur-sm md:blur-xl opacity-50" />
+                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-cyan-500/5 opacity-50 pointer-events-none" />
 
-                        <div className="relative p-2 md:p-4 flex flex-col h-full overflow-y-auto">
-                            <div className="text-center md:text-left text-2xl md:text-[3.2rem] font-bold">
-                                {project.title}
+                        <div className="relative min-h-0 flex-1 lg:flex-initial flex flex-col overflow-hidden">
+                            <div className="shrink-0">
+                                <h3 className="text-center lg:text-left text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold leading-tight text-white">
+                                    {project.title}
+                                </h3>
+                                <p className="text-center lg:text-left text-xs sm:text-sm lg:text-base font-medium mt-1 text-gray-300">
+                                    {project.description}
+                                </p>
                             </div>
-                            <div className="text-center md:text-left text-sm md:text-lg font-semibold md:mt-4 text-gray-200">
-                                {project.description}
-                            </div>
-                            <div className="flex-grow bg-gradient-to-br from-[#001242] to-[#0a1630] my-4 rounded-lg shadow-inner shadow-blue-950/50 border border-blue-900/30 p-3 md:p-6 font-mono text-sm md:text-lg flex flex-col overflow-y-auto">
-                                <div className="flex justify-between items-center">
-                                    <div className="flex space-x-2 text-red-500">
-                                        <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/50"></div>
-                                        <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-yellow-500 shadow-lg shadow-yellow-500/50"></div>
-                                        <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-green-500 shadow-lg shadow-green-500/50"></div>
+                            <div className="flex-1 min-h-0 bg-gradient-to-br from-[#001242] to-[#0a1630] mt-3 rounded-lg shadow-inner shadow-blue-950/50 border border-blue-900/30 p-3 sm:p-4 font-mono text-xs sm:text-sm flex flex-col overflow-hidden">
+                                <div className="shrink-0 flex justify-between items-center pb-2 mb-2 border-b border-blue-900/40">
+                                    <div className="flex space-x-1.5">
+                                        <div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm shadow-red-500/50"></div>
+                                        <div className="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-sm shadow-yellow-500/50"></div>
+                                        <div className="w-2.5 h-2.5 rounded-full bg-green-500 shadow-sm shadow-green-500/50"></div>
                                     </div>
-                                    <p className="text-xs md:text-sm text-cyan-300">
+                                    <p className="text-[11px] sm:text-xs text-cyan-300">
                                         bash
                                     </p>
                                 </div>
-                                <div className="mt-4 overflow-y-auto flex-grow">
+                                <div className="flex-1 min-h-0 overflow-y-auto thin-scrollbar pr-1.5 space-y-2">
                                     {project.points.map((p, i) => (
-                                        <React.Fragment key={i}>
+                                        <div key={i} className="space-y-0.5">
                                             <p className="text-green-400">
                                                 $ {p.title}
                                             </p>
-                                            <p className="text-white">
+                                            <p className="text-slate-200 leading-relaxed">
                                                 {p.subTitle}
                                             </p>
-                                        </React.Fragment>
+                                        </div>
                                     ))}
                                 </div>
                             </div>
                         </div>
-                        <div className="relative flex flex-col-reverse md:flex-col p-2 md:p-4">
-                            <div className="relative group flex items-center justify-center">
-                                <Image
-                                    alt={`${project.title} banner`}
-                                    width={700}
-                                    height={500}
-                                    src={`/assets/${project.placeholderImage}`}
-                                    className="rounded-xl object-cover w-full md:h-[340px] h-[160px] transition-all duration-500 ease-in-out shadow-xl shadow-black/30 border border-white/10"
-                                />
-                                <a
-                                    href={project.link}
-                                    target="_blank"
-                                    className={`absolute cursor-pointer inset-0 flex items-center justify-center text-lg font-semibold md:opacity-0 opacity-80 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-black/50 to-black/30 md:backdrop-blur-sm text-white rounded-xl`}
-                                >
-                                    Visit &#8599;
-                                </a>
-                                <span className="font-semibold px-3 text-white py-1 absolute top-2 right-2 bg-gradient-to-r from-slate-800/80 to-slate-700/80 backdrop-blur-sm text-sm md:text-lg rounded-lg border border-white/20">
-                                    {project.date}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-4 py-4 md:py-6 flex-wrap">
-                                {project.techStack.map((name) => (
-                                    <button
-                                        key={name}
-                                        className="
-                                        px-2 md:px-6 py-1 md:py-3 text-sm md:text-lg rounded-md text-white 
-                                        bg-gradient-to-r from-[#001242] to-[#0a1630] cursor-pointer 
-                                        border border-blue-500/30 backdrop-blur-sm
-                                        transition-all duration-300 
-                                        shadow-[0_4px_20px_rgba(59,130,246,0.15)] 
-                                        hover:border-blue-400/50 hover:shadow-[0_6px_25px_rgba(59,130,246,0.25)]
-                                        hover:scale-105 hover:bg-gradient-to-r hover:from-[#0a1630] hover:to-[#001242]
-                                        active:scale-95
-                                    "
+                        <div className="relative min-h-0 shrink-0 lg:shrink lg:flex-1 flex flex-col justify-between gap-2.5 lg:gap-4 overflow-hidden">
+                            <div className="space-y-2.5 lg:space-y-4 min-h-0">
+                                <div className="relative group flex items-center justify-center overflow-hidden rounded-xl border border-white/10 shadow-xl shadow-black/30">
+                                    <Image
+                                        alt={`${project.title} banner`}
+                                        width={700}
+                                        height={440}
+                                        src={`/assets/${project.placeholderImage}`}
+                                        className="object-cover object-top w-full h-[140px] sm:h-[200px] lg:h-[220px] xl:h-[290px] transition-transform duration-500 ease-in-out group-hover:scale-105"
+                                    />
+                                    <a
+                                        href={project.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="absolute cursor-pointer inset-0 flex items-center justify-center text-sm sm:text-base font-semibold opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-black/70 to-black/50 text-white"
                                     >
-                                        {name}
-                                    </button>
-                                ))}
+                                        Visit &#8599;
+                                    </a>
+                                    <span className="font-semibold px-2.5 py-0.5 text-white absolute top-2 right-2 bg-slate-900/90 text-xs sm:text-sm rounded-md border border-white/20">
+                                        {project.date}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2 flex-wrap">
+                                    {project.techStack.map((name) => (
+                                        <span
+                                            key={name}
+                                            className="px-2.5 sm:px-3 py-1 text-xs sm:text-sm rounded-md text-slate-100 whitespace-nowrap bg-gradient-to-r from-[#001242] to-[#0a1630] border border-blue-500/30 shadow-[0_2px_10px_rgba(59,130,246,0.12)]"
+                                        >
+                                            {name}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
                             {project.source === "private" ? (
-                                <div className="flex-grow flex items-end justify-center md:justify-end md:p-2">
-                                    <div
-                                        className="
-                                            flex items-center justify-center px-2 md:px-4 py-2 gap-2 md:gap-4 
-                                            bg-gradient-to-r from-[#4A4A4A] to-[#3A3A3A] 
-                                            border border-gray-500/30 backdrop-blur-sm
-                                            rounded-md cursor-not-allowed transition-all duration-400 text-sm
-                                            shadow-lg shadow-black/20
-                                        "
+                                <div className="shrink-0 flex items-center justify-center lg:justify-end gap-2 pt-1">
+                                    <a
+                                        href={project.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-white bg-cyan-600/80 hover:bg-cyan-600 border border-cyan-400/30 transition-colors whitespace-nowrap"
                                     >
+                                        Visit &#8599;
+                                    </a>
+                                    <div className="inline-flex items-center justify-center px-3 py-1.5 gap-2 bg-gradient-to-r from-[#4A4A4A] to-[#3A3A3A] border border-gray-500/30 rounded-md cursor-not-allowed text-xs sm:text-sm shadow-lg shadow-black/20">
                                         <svg
-                                            width="24"
-                                            height="24"
+                                            width="18"
+                                            height="18"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             xmlns="http://www.w3.org/2000/svg"
@@ -556,28 +603,30 @@ const Projects = ({ imgIndex }: { imgIndex: number }) => {
                                                 strokeLinejoin="round"
                                             />
                                         </svg>
-                                        <p className="text text-white">
+                                        <span className="text-white whitespace-nowrap">
                                             Private Repo
-                                        </p>
+                                        </span>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex-grow flex items-end justify-center md:justify-end md:p-2">
+                                <div className="shrink-0 flex items-center justify-center lg:justify-end gap-2 pt-1">
+                                    <a
+                                        href={project.link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-white bg-cyan-600/80 hover:bg-cyan-600 border border-cyan-400/30 transition-colors whitespace-nowrap"
+                                    >
+                                        Visit &#8599;
+                                    </a>
                                     <a
                                         href={project.source}
                                         target="_blank"
-                                        className="
-                                        flex items-center justify-center px-2 md:px-4 py-2 gap-2 md:gap-4 
-                                        bg-gradient-to-r from-[#181717] to-[#0d1117] 
-                                        border border-gray-600/30 backdrop-blur-sm
-                                        rounded-md cursor-pointer transition-all duration-400 text-sm 
-                                        hover:scale-110 hover:shadow-[0_8px_30px_rgba(255,255,255,0.1)]
-                                        hover:border-white/40 group
-                                    "
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center px-3 py-1.5 gap-2 bg-gradient-to-r from-[#181717] to-[#0d1117] border border-gray-600/40 rounded-md cursor-pointer transition-all duration-300 text-xs sm:text-sm hover:scale-105 hover:shadow-[0_8px_24px_rgba(255,255,255,0.1)] hover:border-white/40 group"
                                     >
                                         <svg
-                                            width="24"
-                                            height="24"
+                                            width="18"
+                                            height="18"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             xmlns="http://www.w3.org/2000/svg"
@@ -588,9 +637,9 @@ const Projects = ({ imgIndex }: { imgIndex: number }) => {
                                                 fill="white"
                                             ></path>
                                         </svg>
-                                        <p className="text text-white">
+                                        <span className="text-white whitespace-nowrap">
                                             Source Code
-                                        </p>
+                                        </span>
                                     </a>
                                 </div>
                             )}
@@ -610,13 +659,14 @@ const Dots = ({
     setImgIndex: React.Dispatch<React.SetStateAction<number>>;
 }) => {
     return (
-        <div className="relative z-20 md:mx-4 flex w-full justify-center gap-2">
+        <div className="flex items-center justify-center gap-2">
             {PROJECTS_LIST.map((_, idx) => {
                 return (
                     <button
                         key={idx}
                         onClick={() => setImgIndex(idx)}
-                        className={`h-2 w-2 sm:h-3 sm:w-3 rounded-full transition-all duration-300 ${
+                        aria-label={`View project ${idx + 1}`}
+                        className={`h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full transition-all duration-300 ${
                             idx === imgIndex
                                 ? "bg-gradient-to-r from-cyan-400 to-blue-400 shadow-lg shadow-cyan-400/50 scale-125"
                                 : "bg-neutral-500 hover:bg-neutral-300 hover:scale-110"
@@ -631,8 +681,8 @@ const Dots = ({
 const GradientEdges = () => {
     return (
         <>
-            <div className="hidden sm:block pointer-events-none absolute bottom-0 left-0 top-0 w-[15vw] max-w-[160px] bg-gradient-to-r from-[#0a0f2e]/80 to-transparent z-10" />
-            <div className="hidden sm:block pointer-events-none absolute bottom-0 right-0 top-0 w-[15vw] max-w-[160px] bg-gradient-to-l from-[#0a0f2e]/80 to-transparent z-10" />
+            <div className="hidden lg:block pointer-events-none absolute bottom-0 left-0 top-0 w-16 xl:w-24 bg-gradient-to-r from-gray-900/70 to-transparent z-[5]" />
+            <div className="hidden lg:block pointer-events-none absolute bottom-0 right-0 top-0 w-16 xl:w-24 bg-gradient-to-l from-gray-900/70 to-transparent z-[5]" />
         </>
     );
 };

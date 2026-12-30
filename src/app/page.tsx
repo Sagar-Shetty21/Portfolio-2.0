@@ -173,7 +173,7 @@ export default function Home() {
         >
             {isLoading && <LoadingScreen />}
             {/* Social Links Sidebar - Desktop */}
-            <div className="hidden fixed left-16 bottom-0 md:flex flex-col gap-6 items-center z-50">
+            <div className="hidden fixed left-5 xl:left-8 bottom-0 lg:flex flex-col gap-4 items-center z-40">
                 {socialLinks.map((link) => (
                     <a
                         key={link.alt}
@@ -185,14 +185,14 @@ export default function Home() {
                         <Image
                             alt={link.alt}
                             src={link.src}
-                            className="h-8 w-8"
-                            width={32}
-                            height={32}
+                            className="h-6 w-6 opacity-80 hover:opacity-100 transition-opacity"
+                            width={24}
+                            height={24}
                             loading="lazy"
                         />
                     </a>
                 ))}
-                <div className="w-1 h-56 bg-white rounded-full"></div>
+                <div className="w-0.5 h-24 xl:h-32 bg-white/70 rounded-full"></div>
             </div>
 
             {/* Email Sidebar - Desktop */}
@@ -200,26 +200,30 @@ export default function Home() {
                 href="mailto:dev.sagarshetty@gmail.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden fixed right-16 bottom-0 md:flex flex-col gap-6 items-center translate-x-16 hover:scale-110 transition-transform duration-200 cursor-pointer z-50"
+                className="hidden fixed right-5 xl:right-8 bottom-0 lg:flex flex-col gap-4 items-center hover:text-cyan-400 transition-colors duration-200 cursor-pointer z-40"
             >
-                <div className="rotate-90 -translate-y-24 whitespace-nowrap">
+                <span className="[writing-mode:vertical-rl] text-xs tracking-widest text-slate-300 hover:text-cyan-400 transition-colors whitespace-nowrap">
                     dev.sagarshetty@gmail.com
-                </div>
-                <div className="w-1 h-80 bg-white rounded-full"></div>
+                </span>
+                <div className="w-0.5 h-24 xl:h-32 bg-white/70 rounded-full"></div>
             </a>
 
             {/* Header */}
-            <header className="px-6 md:px-[15%] py-4 md:py-8 flex items-center justify-between fixed top-0 left-0 right-0 z-50 md:backdrop-blur-sm">
-                <div className="font-bold text-xl md:text-2xl">
+            <header className="px-4 sm:px-6 md:px-10 lg:px-20 xl:px-28 h-16 md:h-20 flex items-center justify-between gap-4 fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#0b1120]/40 md:bg-[#0b1120]/25 border-b border-white/5">
+                <button
+                    onClick={() => scrollToSection("home")}
+                    className="font-bold text-lg sm:text-xl md:text-2xl whitespace-nowrap shrink-0 cursor-pointer"
+                    aria-label="Scroll to top"
+                >
                     <span>{"<"}</span>
                     <span className="text-[#f13c58]">{"Sagar"}</span>
                     <span>{"/>"}</span>
-                </div>
+                </button>
 
-                <nav className="flex text-lg items-center gap-20 font-semibold">
+                <nav className="flex text-sm md:text-base lg:text-lg items-center gap-4 md:gap-8 lg:gap-12 font-semibold">
                     <button
                         onClick={() => scrollToSection("home")}
-                        className={`hidden md:block cursor-pointer transition-colors ${
+                        className={`hidden md:block cursor-pointer whitespace-nowrap transition-colors hover:text-[#f13c58] ${
                             activePage === "home" ? "text-[#f13c58]" : ""
                         }`}
                         aria-label="Navigate to Home section"
@@ -228,7 +232,7 @@ export default function Home() {
                     </button>
                     <button
                         onClick={() => scrollToSection("about")}
-                        className={`hidden md:block cursor-pointer transition-colors ${
+                        className={`hidden md:block cursor-pointer whitespace-nowrap transition-colors hover:text-[#f13c58] ${
                             activePage === "about" ? "text-[#f13c58]" : ""
                         }`}
                         aria-label="Navigate to About section"
@@ -237,7 +241,7 @@ export default function Home() {
                     </button>
                     <button
                         onClick={() => scrollToSection("portfolio")}
-                        className={`hidden md:block cursor-pointer transition-colors ${
+                        className={`hidden md:block cursor-pointer whitespace-nowrap transition-colors hover:text-[#f13c58] ${
                             activePage === "portfolio" ? "text-[#f13c58]" : ""
                         }`}
                         aria-label="Navigate to Portfolio section"
@@ -248,10 +252,9 @@ export default function Home() {
                         href="mailto:dev.sagarshetty@gmail.com"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center whitespace-nowrap shrink-0 px-3.5 sm:px-5 py-1.5 border-2 border-white/70 rounded-md text-sm md:text-base bg-[#536c89] transition-colors hover:bg-[#455a73] active:bg-[#3d4f63]"
                     >
-                        <button className="px-4 md:px-6 py-1 border-2 text-sm md:text-lg bg-[#536c89] transition-colors hover:bg-[#455a73] active:bg-[#3d4f63]">
-                            Let&apos;s Talk
-                        </button>
+                        Let&apos;s Talk
                     </a>
                 </nav>
             </header>
@@ -264,7 +267,7 @@ export default function Home() {
             {/* Fullscreen Toggle - Mobile */}
             <button
                 onClick={toggleFullScreen}
-                className="fixed bottom-4 right-4 md:hidden p-2 bg-[#040f16] active:bg-gray-700 rounded-lg transition-colors z-50 m-2 touch-manipulation"
+                className="fixed bottom-4 right-3 sm:right-4 md:hidden p-2.5 bg-[#040f16]/90 border border-white/10 shadow-lg active:bg-gray-700 rounded-full transition-colors z-50 touch-manipulation"
                 aria-label={
                     isFullScreen ? "Exit fullscreen" : "Enter fullscreen"
                 }
